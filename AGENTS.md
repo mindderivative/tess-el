@@ -3,6 +3,7 @@
 ## Project
 * **TEL**: the Tesserae Expression Language, a small, safe expression language and standalone Python library (PyPI `tesserae-el`, import `tess_el`, repo `mindderivative/tess-el`, public, MIT). Released; history in `docs/decisions.md` (D1 to D18), `docs/language.md`, `docs/versioning.md`. `docs/TEL Project Brief.md` is the original hand-off, partly superseded: if it disagrees with the vault's canonical notes, the notes win.
 * TEL imports none of its consumers (no Shell, no tre, no `tesserae`, no GUI). Do not import or edit Tesserae UI's `expr.py` or the Tesserae repo (history: `docs/reference-cases.md`).
+* Platforms: Linux only for now; Windows and macOS are paused until the Tesserae framework is stable and mature (owner, 2026-12-02). TEL has no platform-specific code.
 * Python `>=3.14`; hatchling, `src/` layout; no runtime dependencies.
 * TEL is an expression language only (D10). A new syntax or a change to what an expression may do is not settled silently: bring the options to the owner.
 * TEL must not depend on Loguru: raise errors that carry positions (or use `logging`). `loguru` is dev-only.
