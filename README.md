@@ -10,7 +10,8 @@ conditions, repeaters and live values.
 > what is protected, how it is checked and what is not guaranteed is in
 > [`docs/security-review.md`](https://github.com/mindderivative/tess-el/blob/main/docs/security-review.md).
 
-TEL needs Python 3.14 or later and has no dependencies:
+TEL needs Python 3.14 or later and has no dependencies. Linux only for now: Windows and macOS are paused until Tesserae's framework is stable and mature.
+
 
 ```sh
 pip install tesserae-el
