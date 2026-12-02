@@ -1,5 +1,10 @@
 # Standing Instructions
 
+## Where work lives (Forgejo)
+* Forgejo (http://192.168.4.202:3000, repo `phil/<repo>`) is the working repo: push branches, open and merge pull requests, and file and comment on issues there. Use `fj` (token already configured; `fj -H http://192.168.4.202:3000 ...`), not `gh`, for pull requests and issues: `fj pr create "Title" --base main --head BRANCH --repo phil/<repo>`, `fj pr status phil/<repo>#N`, `fj pr merge phil/<repo>#N --method squash --delete`, `fj issue create`, `fj actions tasks --repo phil/<repo>`.
+* The GitHub repo is a one-way push mirror of Forgejo (public face, PyPI and Pages publishing). Never push to GitHub or open GitHub pull requests or issues: the next mirror sync overwrites or deletes anything there. Where a rule below says `gh` for pull requests or issues, use `fj` on Forgejo instead.
+* CI is Forgejo Actions (`.forgejo/workflows/`), Linux only. GitHub Projects boards are unchanged by this move.
+
 ## Project
 * **TEL**: the Tesserae Expression Language, a small, safe expression language and standalone Python library (PyPI `tesserae-el`, import `tess_el`, repo `mindderivative/tess-el`, public, MIT). Released; history in `docs/decisions.md` (D1 to D18), `docs/language.md`, `docs/versioning.md`. `docs/TEL Project Brief.md` is the original hand-off, partly superseded: if it disagrees with the vault's canonical notes, the notes win.
 * TEL imports none of its consumers (no Shell, no tre, no `tesserae`, no GUI). Do not import or edit Tesserae UI's `expr.py` or the Tesserae repo (history: `docs/reference-cases.md`).
