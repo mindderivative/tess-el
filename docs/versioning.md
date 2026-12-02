@@ -22,6 +22,8 @@ Releases are git tags `vX.Y.Z`. Consumers such as Tesserae Shell pin an exact TE
 
 ## Setting up PyPI
 
+Only the release and docs workflows run on GitHub (`.github/workflows/release.yml`, `docs.yml`); all CI runs on Forgejo (`.forgejo/workflows/ci.yml`). A tag is created only after Forgejo CI is green on that commit; the tag is pushed on Forgejo and mirrored to GitHub.
+
 `.github/workflows/release.yml` publishes with PyPI's Trusted Publishing, so no token is stored. The
 one-time setup, by the maintainer:
 

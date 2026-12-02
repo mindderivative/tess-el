@@ -9,6 +9,7 @@ here (`docs/versioning.md`).
 ### Changed
 
 - Linux only for now: Windows and macOS are paused until the Tesserae framework is stable and mature. CI and releases already run on Linux only; the package classifier is now `Operating System :: POSIX :: Linux` (was `OS Independent`). TEL is pure Python and has no platform-specific code.
+- GitHub runs only the release and docs workflows: the disabled `.github/workflows/ci.yml` is removed; CI runs on Forgejo.
 
 ## 0.2.0
 
