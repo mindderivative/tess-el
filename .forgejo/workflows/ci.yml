@@ -1,0 +1,52 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+env:
+  UV_PYTHON_PREFERENCE: managed
+defaults:
+  run:
+    shell: bash
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.14", "3.14t"]  # 3.14t is free-threaded (GIL off): tests/test_threads.py
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: uv sync --python ${{ matrix.python }}
+      - run: uv run python -c "import sys; print(sys.version, 'GIL enabled:', sys._is_gil_enabled())"
+      - run: uv run pytest
+  check:
+    name: Lint, types, package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: uv sync --python 3.14
+      - run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy
+      - run: |
+          uv build --out-dir dist
+          uv venv --python 3.14 /tmp/smoke
+          uv pip install --python /tmp/smoke/bin/python dist/*.whl
+          cd /tmp && /tmp/smoke/bin/python -I -c "import sys, tess_el; print(tess_el.__version__); assert not [m for m in sys.modules if m.split('.')[0] in ('tesserae', 'tre', 'yaml')]"
