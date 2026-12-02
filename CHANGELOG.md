@@ -4,6 +4,12 @@ All notable changes to the package. Versions follow [Semantic Versioning](https:
 1.0 a minor version may break the API. The language version is separate and is 0.1 for every release
 here (`docs/versioning.md`).
 
+## Unreleased
+
+### Changed
+
+- Linux only for now: Windows and macOS are paused until the Tesserae framework is stable and mature. CI and releases already run on Linux only; the package classifier is now `Operating System :: POSIX :: Linux` (was `OS Independent`). TEL is pure Python and has no platform-specific code.
+
 ## 0.2.0
 
 ### Removed (breaking): TEL has no template form
