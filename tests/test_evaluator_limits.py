@@ -283,11 +283,12 @@ def test_compile_errors_are_the_parsers_and_come_before_any_scope_is_needed():
 
 def test_the_package_exports_exactly_its_public_names():
     expected = """
-        Analysis Condition DEFAULT_LIMITS Diagnostic Entry Expression Item LANGUAGE Limits
-        MapScope Origin Reconciliation Repeater RepeaterState Scope TelError TelEvaluationError
+        Analysis Completion Condition DEFAULT_LIMITS Diagnostic Entry Expression Item LANGUAGE
+        Limits MapScope Origin Reconciliation Repeater RepeaterState Scope TelError
+        TelEvaluationError
         TelLimitError TelSyntaxError TelVersionError Token Tracked __version__ analyze
-        compile_condition compile_expression compile_repeater compile_repeater_parts fill
-        literal select select_tracked
+        compile_condition compile_expression compile_repeater
+        compile_repeater_parts completions fill literal select select_tracked
     """.split()
     assert sorted(tess_el.__all__) == sorted(expected)
     for name in tess_el.__all__:

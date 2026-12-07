@@ -2,6 +2,7 @@
 
 from tess_el._fill import fill, literal
 from tess_el.analysis import Analysis, Diagnostic, Token, analyze
+from tess_el.completion import Completion, completions
 from tess_el.condition import Condition, compile_condition, select, select_tracked
 from tess_el.errors import (
     TelError,
@@ -29,6 +30,7 @@ __version__ = "0.2.0"
 
 __all__ = [
     "Analysis",
+    "Completion",
     "Condition",
     "DEFAULT_LIMITS",
     "Diagnostic",
@@ -56,6 +58,7 @@ __all__ = [
     "compile_expression",
     "compile_repeater",
     "compile_repeater_parts",
+    "completions",
     "fill",
     "literal",
     "select",
