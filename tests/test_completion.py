@@ -3,7 +3,7 @@
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from tess_el import completions
+from tess_el import Hover, completions, hover
 
 NAMES = ["battery.percent", "battery.state", "workspaces", "clock.hour"]
 
@@ -81,3 +81,59 @@ def test_duplicates_in_names_give_one_item():
 def test_any_text_and_names_give_a_list_without_raising(text, names):
     got = completions(text, names)
     assert len({item.label for item in got}) == len(got)
+
+
+TYPED = {
+    "battery.percent": {"type": "number", "doc": "The charge, 0 to 100."},
+    "battery.state": {"type": "string"},
+    "clock": {"doc": "The time now."},
+}
+
+
+def test_typed_names_carry_their_type_and_doc():
+    got = {i.label: i for i in completions("battery.", TYPED) if i.kind == "property"}
+    assert got["percent"].detail == "number"
+    assert got["percent"].doc == "The charge, 0 to 100."
+    assert got["state"].doc == ""
+    top = {i.label: i for i in completions("c", TYPED) if i.kind == "variable"}
+    assert top["clock"].detail == "clock"  # no type given: the path stays the detail
+    assert top["clock"].doc == "The time now."
+    assert completions("bat", TYPED)[0].detail == "battery.…"
+
+
+def test_hover_explains_a_host_name_by_its_whole_path():
+    text = "battery.percent > 20"
+    assert hover(text, 10, TYPED) == Hover(
+        8, 15, "battery.percent: number\n\nThe charge, 0 to 100."
+    )
+    assert hover(text, 3, TYPED) is None  # `battery` alone is not a name of its own here
+    assert hover("clock + 1", 2, TYPED) == Hover(0, 5, "clock: name\n\nThe time now.")
+
+
+def test_hover_names_built_ins_methods_keywords_and_constants():
+    assert hover("round(x)", 2) == Hover(0, 5, "round: built-in function")
+    assert hover("s.upper()", 4) == Hover(2, 7, "upper: method")
+    assert hover("a and b", 3) == Hover(2, 5, "and: keyword")
+    assert hover("x is None", 7) == Hover(5, 9, "None: constant")
+    assert hover("s.nothing", 4) is None
+    assert hover("unknown", 2) is None
+
+
+def test_hover_says_nothing_inside_a_string_or_off_a_word():
+    assert hover("'round'", 3) is None
+    assert hover("a + b", 99) is None
+    assert hover("a + b", -1) is None
+
+
+@settings(
+    max_examples=300,
+    derandomize=True,
+    database=None,
+    deadline=None,
+    suppress_health_check=list(HealthCheck),
+)
+@given(st.text(alphabet=st.characters(exclude_categories=())), st.integers(-3, 70))
+def test_hover_never_raises_and_spans_a_word(text, offset):
+    result = hover(text, offset, TYPED)
+    if result is not None:
+        assert 0 <= result.start < result.end <= len(text)

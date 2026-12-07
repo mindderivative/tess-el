@@ -40,10 +40,25 @@ tess_el.completions("battery.pe", ["battery.percent", "battery.state"])
 # [Completion(label='percent', kind='property', detail='battery.percent'), ...]
 ```
 
-`names` are the host's dotted paths. After a name and a dot, the next parts of the paths that start
+`names` are the host's dotted paths, or a mapping of each path to `{"type": "number", "doc": "The charge."}` (both keys optional), in which case the items carry the type (as `detail`) and the doc. After a name and a dot, the next parts of the paths that start
 with that name are offered, plus every method TEL allows (the type of the value is not known, so the
 methods of every type are listed; evaluation checks the real one). Elsewhere it offers the host's
 names, the loop variables the text has already bound (`for x in ...`), the built-in functions, the
 constants and the keywords. Nothing is offered inside a string or a number, and a field of an
 f-string counts as code. Items start with the partial word typed so far, ignoring case, in a stable
 order: variables, properties, functions, methods, constants, keywords. It never raises.
+
+## `hover(text, offset, names=())`
+
+```python
+tess_el.hover(
+    "battery.percent > 20", 10, {"battery.percent": {"type": "number", "doc": "The charge."}}
+)
+# Hover(start=8, end=15, text='battery.percent: number\n\nThe charge.')
+```
+
+Explains the word at a 0-based character offset: a host name (the dotted path is read up to the word
+under the cursor, so `percent` in `battery.percent` explains the whole path), a built-in function, a
+method after a dot, a keyword or a constant. It returns `None` for anything else, inside a string, or
+for an offset outside the text, and never raises. The host filters `names` to the ones the slot may
+read before it calls `completions` or `hover`.

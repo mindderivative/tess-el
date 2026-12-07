@@ -1,7 +1,7 @@
 """`completions`: what an editor offers at the end of the text typed so far in one expression."""
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import Literal, NamedTuple
 
 from tess_el._whitelist import BUILTIN_NAMES, METHOD_NAMES
@@ -10,11 +10,25 @@ CompletionKind = Literal["function", "method", "keyword", "constant", "variable"
 
 
 class Completion(NamedTuple):
-    """One offered item: the `label` to insert, its `kind` and a short `detail` for the list."""
+    """One offered item: the `label` to insert, its `kind`, a short `detail` for the list (the type
+    of a name when the host gave one) and a one-line `doc`."""
 
     label: str
     kind: CompletionKind
     detail: str
+    doc: str = ""
+
+
+class Hover(NamedTuple):
+    """What to show for the word at an offset: the span (0-based characters) and its `text`."""
+
+    start: int
+    end: int
+    text: str
+
+
+#: The host's names: dotted paths, or a mapping of a path to `{"type": ..., "doc": ...}`.
+Names = Iterable[str] | Mapping[str, Mapping[str, str]]
 
 
 _KEYWORDS = ("and", "or", "not", "in", "is", "if", "else", "for")
@@ -32,10 +46,12 @@ _LOOP_NAMES = re.compile(
 )
 
 
-def completions(text_before_cursor: str, names: Iterable[str] = ()) -> list[Completion]:
+def completions(text_before_cursor: str, names: Names = ()) -> list[Completion]:
     """The items to offer after `text_before_cursor`, an expression typed up to the cursor.
 
-    `names` are the host's dotted paths (`"battery.percent"`, `"workspaces"`). After a name and a
+    `names` are the host's dotted paths (`"battery.percent"`, `"workspaces"`), or a mapping of each
+    path to `{"type": "number", "doc": "The charge."}` (both keys optional) so the items carry the
+    type and the doc. After a name and a
     dot the next parts of the paths that start with that name are offered, and every method TEL
     allows
     (the type of the value is not known here, so the methods of every type are listed, and
@@ -52,26 +68,34 @@ def completions(text_before_cursor: str, names: Iterable[str] = ()) -> list[Comp
     if prefix[:1].isdigit():
         return []
     head = text[: len(text) - len(prefix)]
-    paths = [tuple(path.split(".")) for path in dict.fromkeys(names) if path]
+    info = _info(names)
+    paths = [tuple(path.split(".")) for path in info]
     found: dict[str, Completion] = {}
 
-    def add(label: str, kind: CompletionKind, detail: str) -> None:
+    def add(label: str, kind: CompletionKind, detail: str, doc: str = "") -> None:
         if label.lower().startswith(prefix.lower()) and label not in found:
-            found[label] = Completion(label, kind, detail)
+            found[label] = Completion(label, kind, detail, doc)
+
+    def described(path: tuple[str, ...], upto: int, whole: str) -> tuple[str, str]:
+        """The detail and doc for the item that ends the first `upto` parts of `path`."""
+        entry = info.get(".".join(path[:upto]), {})
+        return entry.get("type") or whole, entry.get("doc") or ""
 
     after_dot = _CHAIN.search(head)
     if after_dot:
         chain = tuple(after_dot.group(1).split("."))
         for path in paths:
             if len(path) > len(chain) and path[: len(chain)] == chain:
-                add(path[len(chain)], "property", ".".join(path[: len(chain) + 1]))
+                detail, doc = described(path, len(chain) + 1, ".".join(path[: len(chain) + 1]))
+                add(path[len(chain)], "property", detail, doc)
         for method in sorted(METHOD_NAMES):
             add(method, "method", "method")
     elif head.rstrip().endswith("."):
         pass  # a dot after something that is not a plain name: only the methods would fit
     else:
         for path in paths:
-            add(path[0], "variable", path[0] if len(path) == 1 else f"{path[0]}.…")
+            detail, doc = described(path, 1, path[0] if len(path) == 1 else f"{path[0]}.…")
+            add(path[0], "variable", detail, doc)
         for loop in _LOOP_NAMES.finditer(head):
             for name in re.split(r"\s*,\s*", loop.group(1)):
                 add(name, "variable", "loop variable")
@@ -84,6 +108,14 @@ def completions(text_before_cursor: str, names: Iterable[str] = ()) -> list[Comp
     return sorted(found.values(), key=lambda item: (_ORDER[item.kind], item.label))
 
 
+def _info(names: Names) -> dict[str, Mapping[str, str]]:
+    """The host's names as `{path: {"type": ..., "doc": ...}}`, empty paths dropped."""
+    if isinstance(names, Mapping):
+        return {path: entry for path, entry in names.items() if path}
+    return {path: {} for path in dict.fromkeys(names) if path}
+
+
+_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 _F_PREFIX = re.compile(r"(?<![A-Za-z0-9_])[rR]?[fF][rR]?$")
 
 
@@ -116,3 +148,43 @@ def _in_string(text: str) -> bool:
         elif char in "'\"":
             stack.append([char, bool(_F_PREFIX.search(text[:index])), 0])
     return bool(stack) and stack[-1][2] == 0
+
+
+def hover(text: str, offset: int, names: Names = ()) -> Hover | None:
+    """What to show for the name at character `offset` of `text`, or `None` for nothing.
+
+    A host name (a dotted path read up to the word under the cursor, so hovering `percent` in
+    `battery.percent` explains the whole path) shows its type and doc; a built-in function or a
+    method says so; a keyword or constant is named. Words inside a string give `None`. Never raises.
+    """
+    if not 0 <= offset <= len(text) or _in_string(text[:offset]):
+        return None
+    for word in _WORD.finditer(text):
+        if word.start() <= offset <= word.end():
+            break
+    else:
+        return None
+    if _in_string(text[: word.start() + 1]):
+        return None
+    label = word.group()
+    before = text[: word.start()]
+    chain = _CHAIN.search(before)
+    shown = f"{chain.group(1)}.{label}" if chain else label
+    entry = _info(names).get(shown)
+    if entry is not None:
+        kind = entry.get("type") or "name"
+        doc = entry.get("doc")
+        body = f"{shown}: {kind}" + (f"\n\n{doc}" if doc else "")
+    elif before.rstrip().endswith("."):
+        if label not in METHOD_NAMES:
+            return None
+        body = f"{label}: method"
+    elif label in BUILTIN_NAMES:
+        body = f"{label}: built-in function"
+    elif label in _CONSTANTS:
+        body = f"{label}: constant"
+    elif label in _KEYWORDS:
+        body = f"{label}: keyword"
+    else:
+        return None
+    return Hover(word.start(), word.end(), body)

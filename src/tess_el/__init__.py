@@ -2,7 +2,7 @@
 
 from tess_el._fill import fill, literal
 from tess_el.analysis import Analysis, Diagnostic, Token, analyze
-from tess_el.completion import Completion, completions
+from tess_el.completion import Completion, Hover, completions, hover
 from tess_el.condition import Condition, compile_condition, select, select_tracked
 from tess_el.errors import (
     TelError,
@@ -37,6 +37,7 @@ __all__ = [
     "LANGUAGE",
     "Entry",
     "Expression",
+    "Hover",
     "Item",
     "Limits",
     "MapScope",
@@ -60,6 +61,7 @@ __all__ = [
     "compile_repeater_parts",
     "completions",
     "fill",
+    "hover",
     "literal",
     "select",
     "select_tracked",
