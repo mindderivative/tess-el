@@ -59,9 +59,15 @@ jobs:
           if n != 1:
               sys.exit("refused: could not find the version line in pyproject.toml")
           open("pyproject.toml", "w").write(text)
+          init = "src/tess_el/__init__.py"
+          text, n = re.subn(r'^__version__ = "[^"]+"', f'__version__ = "{wanted}"', open(init).read(), count=1, flags=re.M)
+          if n != 1:
+              sys.exit(f"refused: could not find __version__ in {init}")
+          open(init, "w").write(text)
           print(f"building {name} {wanted} (pyproject was {current})")
           PY
           grep -n '^version' pyproject.toml
+          grep -n '^__version__' src/tess_el/__init__.py
       - name: Build the sdist and wheel and check the wheel
         env:
           WANTED: ${{ inputs.version }}
@@ -75,6 +81,8 @@ jobs:
           name = tomllib.load(open("pyproject.toml", "rb"))["project"]["name"]
           got = m.version(name)
           assert got == os.environ["WANTED"], (got, os.environ["WANTED"])
+          import tess_el
+          assert tess_el.__version__ == got, (tess_el.__version__, got)
           print("wheel installs, version", got)
           PY
       - name: Publish to the Forgejo PyPI registry
