@@ -1,0 +1,87 @@
+# Publishes a DEV version of this (pure Python) package to the Forgejo PyPI registry (LAN, org tesserae), built on the
+# server from any branch. Never a release: the version must be <major>.<minor>.<patch>.dev<N> on the CURRENT minor line
+# (major.minor from pyproject.toml), nothing is tagged, GitHub and PyPI are not involved. A .devN sorts below its release.
+# A published version can never be overwritten: use a new N each time.
+# Start it: Actions > Dev publish > Run workflow (ref = a branch), or
+#   fj -H http://192.168.4.202:3000 actions dispatch dev-publish.yml <branch> -r phil/<repo> -I version=0.2.2.dev1
+# The job prints the install command. Copy this file to .forgejo/workflows/dev-publish.yml; nothing in it is repo specific
+# as long as pyproject.toml has [project] name and version (static, not dynamic) and `uv build` works.
+name: Dev publish
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Dev version X.Y.Z.devN on the current minor line (e.g. 0.2.2.dev1)"
+        required: true
+concurrency:
+  group: dev-publish-${{ inputs.version }}
+  cancel-in-progress: false
+env:
+  HOME: /home/ubuntu
+defaults:
+  run:
+    shell: runuser -u ubuntu -- env HOME=/home/ubuntu bash -e {0}
+jobs:
+  publish:
+    name: "Build and publish a dev version"
+    runs-on: ubuntu-latest
+    container:
+      image: localhost/tess-ci:24.04
+      options: --memory=4g
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Hand the workspace to the unprivileged user
+        shell: bash
+        run: chown -R ubuntu:ubuntu "$GITHUB_WORKSPACE"
+      - name: "Check the ref and the version (only X.Y.Z.devN on the current minor line), set it in pyproject.toml (not committed)"
+        env:
+          WANTED: ${{ inputs.version }}
+          REF: ${{ github.ref }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys, tomllib
+          wanted, ref = os.environ["WANTED"], os.environ["REF"]
+          if not ref.startswith("refs/heads/"):
+              sys.exit(f"refused: ref {ref!r} is not a branch (dev versions are built from branches, never from tags)")
+          data = tomllib.load(open("pyproject.toml", "rb"))
+          project = data.get("project", {})
+          name, current = project.get("name"), project.get("version")
+          if not name or not current or "version" in project.get("dynamic", []):
+              sys.exit("refused: pyproject.toml needs a static [project] name and version")
+          line = ".".join(current.split(".")[:2])
+          if not re.fullmatch(re.escape(line) + r"\.\d+\.dev\d+", wanted):
+              sys.exit(f"refused: version {wanted!r} must be {line}.<patch>.dev<N> (pyproject is on {current}); only dev versions on the current minor line")
+          text = open("pyproject.toml").read()
+          text, n = re.subn(r'^version\s*=\s*"[^"]+"', f'version = "{wanted}"', text, count=1, flags=re.M)
+          if n != 1:
+              sys.exit("refused: could not find the version line in pyproject.toml")
+          open("pyproject.toml", "w").write(text)
+          print(f"building {name} {wanted} (pyproject was {current})")
+          PY
+          grep -n '^version' pyproject.toml
+      - name: Build the sdist and wheel and check the wheel
+        env:
+          WANTED: ${{ inputs.version }}
+        run: |
+          uv build
+          ls -la dist
+          uv venv --python 3.14 .check
+          uv pip install --python .check/bin/python --no-deps dist/*.whl
+          .check/bin/python - <<'PY'
+          import glob, importlib.metadata as m, os, tomllib
+          name = tomllib.load(open("pyproject.toml", "rb"))["project"]["name"]
+          got = m.version(name)
+          assert got == os.environ["WANTED"], (got, os.environ["WANTED"])
+          print("wheel installs, version", got)
+          PY
+      - name: Publish to the Forgejo PyPI registry
+        env:
+          UV_PUBLISH_USERNAME: ${{ secrets.PYPI_PUBLISH_USER }}
+          UV_PUBLISH_PASSWORD: ${{ secrets.PYPI_PUBLISH_TOKEN }}
+        run: |
+          uv publish --publish-url http://192.168.4.202:3000/api/packages/tesserae/pypi dist/*
+          echo "published ${{ inputs.version }}"
+          echo "install: uv pip install --allow-insecure-host 192.168.4.202 --extra-index-url http://192.168.4.202:3000/api/packages/tesserae/pypi/simple --prerelease allow <package>==${{ inputs.version }}"
