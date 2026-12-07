@@ -6,6 +6,10 @@ here (`docs/versioning.md`).
 
 ## Unreleased
 
+### Added
+
+- `editors/tel.tmLanguage.json`: a TextMate grammar (scope `source.tel`) for TEL expressions, for editors and for the TDL grammar to embed inside `<| |>` slots. It is not part of the wheel; `tests/test_grammar.py` keeps it in step with the whitelist.
+
 ### Changed
 
 - Linux only for now: Windows and macOS are paused until the Tesserae framework is stable and mature. CI and releases already run on Linux only; the package classifier is now `Operating System :: POSIX :: Linux` (was `OS Independent`). TEL is pure Python and has no platform-specific code.

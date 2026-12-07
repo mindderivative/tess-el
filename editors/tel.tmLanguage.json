@@ -1,0 +1,201 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "TEL",
+  "scopeName": "source.tel",
+  "patterns": [
+    {
+      "include": "#fstring"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#number"
+    },
+    {
+      "include": "#constant"
+    },
+    {
+      "include": "#illegal"
+    },
+    {
+      "include": "#keyword"
+    },
+    {
+      "include": "#method"
+    },
+    {
+      "include": "#member"
+    },
+    {
+      "include": "#builtin"
+    },
+    {
+      "include": "#call"
+    },
+    {
+      "include": "#name"
+    },
+    {
+      "include": "#operator"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "string": {
+      "patterns": [
+        {
+          "name": "string.quoted.single.tel",
+          "match": "(?<![A-Za-z0-9_])[rR]?'(?:[^'\\\\\\n]|\\\\.)*'",
+          "captures": {}
+        },
+        {
+          "name": "string.quoted.double.tel",
+          "match": "(?<![A-Za-z0-9_])[rR]?\"(?:[^\"\\\\\\n]|\\\\.)*\""
+        }
+      ]
+    },
+    "fstring": {
+      "patterns": [
+        {
+          "name": "string.quoted.single.fstring.tel",
+          "begin": "(?<![A-Za-z0-9_])[fF][rR]?'",
+          "end": "'",
+          "patterns": [
+            {
+              "include": "#fstring-body"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.double.fstring.tel",
+          "begin": "(?<![A-Za-z0-9_])[fF][rR]?\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "include": "#fstring-body"
+            }
+          ]
+        }
+      ]
+    },
+    "fstring-body": {
+      "patterns": [
+        {
+          "name": "constant.character.escape.tel",
+          "match": "\\{\\{|\\}\\}|\\\\."
+        },
+        {
+          "name": "meta.interpolation.tel",
+          "begin": "\\{",
+          "end": "\\}",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.begin.tel"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.interpolation.end.tel"
+            }
+          },
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        }
+      ]
+    },
+    "number": {
+      "name": "constant.numeric.tel",
+      "match": "(?<![A-Za-z0-9_.])(?:0[xX][0-9a-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+|(?:[0-9][0-9_]*)?\\.?[0-9][0-9_]*(?:[eE][+-]?[0-9_]+)?)(?![A-Za-z0-9_])"
+    },
+    "constant": {
+      "name": "constant.language.tel",
+      "match": "(?<![A-Za-z0-9_.])(?:True|False|None)(?![A-Za-z0-9_])"
+    },
+    "illegal": {
+      "name": "invalid.illegal.tel",
+      "match": "(?<![A-Za-z0-9_.])(?:lambda|await|yield)(?![A-Za-z0-9_])|:=|<<|>>|[&^~@]"
+    },
+    "keyword": {
+      "patterns": [
+        {
+          "name": "keyword.operator.logical.tel",
+          "match": "(?<![A-Za-z0-9_.])(?:and|or|not)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "keyword.operator.word.tel",
+          "match": "(?<![A-Za-z0-9_.])(?:in|is)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "keyword.control.conditional.tel",
+          "match": "(?<![A-Za-z0-9_.])(?:if|else)(?![A-Za-z0-9_])"
+        },
+        {
+          "name": "keyword.control.loop.tel",
+          "match": "(?<![A-Za-z0-9_.])for(?![A-Za-z0-9_])"
+        }
+      ]
+    },
+    "method": {
+      "name": "support.function.method.tel",
+      "match": "(?<=\\.)\\s*(?:capitalize|center|count|endswith|find|get|index|isalpha|isdigit|items|join|keys|ljust|lower|lstrip|removeprefix|removesuffix|replace|rjust|rstrip|split|splitlines|startswith|strip|title|upper|values|zfill)(?=\\s*\\()"
+    },
+    "member": {
+      "name": "variable.other.member.tel",
+      "match": "(?<=\\.)\\s*[A-Za-z_][A-Za-z0-9_]*"
+    },
+    "builtin": {
+      "name": "support.function.builtin.tel",
+      "match": "(?<![A-Za-z0-9_.])(?:abs|all|any|bool|clamp|dict|enumerate|float|int|isinstance|len|list|max|min|range|reversed|round|set|sorted|str|sum|tuple|zip)(?=\\s*\\()"
+    },
+    "call": {
+      "name": "entity.name.function.tel",
+      "match": "(?<![A-Za-z0-9_.])[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()"
+    },
+    "name": {
+      "name": "variable.other.tel",
+      "match": "(?<![A-Za-z0-9_.])[A-Za-z_][A-Za-z0-9_]*"
+    },
+    "operator": {
+      "patterns": [
+        {
+          "name": "keyword.operator.comparison.tel",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "name": "keyword.operator.arithmetic.tel",
+          "match": "\\*\\*|//|[+\\-*/%]"
+        },
+        {
+          "name": "keyword.operator.ternary.tel",
+          "match": "\\?"
+        },
+        {
+          "name": "keyword.operator.assignment.tel",
+          "match": "="
+        }
+      ]
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.separator.tel",
+          "match": "[,:]"
+        },
+        {
+          "name": "punctuation.accessor.tel",
+          "match": "\\."
+        },
+        {
+          "name": "punctuation.section.brackets.tel",
+          "match": "[()\\[\\]{}]"
+        }
+      ]
+    }
+  }
+}
