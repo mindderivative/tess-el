@@ -112,14 +112,14 @@ def test_a_value_that_is_not_literal_data_is_a_type_error_naming_its_type(value)
 
 
 def test_an_enum_is_refused_but_an_int_enum_is_its_number():
-    class Colour(enum.Enum):
+    class Color(enum.Enum):
         RED = 1
 
     class Level(enum.IntEnum):
         LOW = 3
 
-    with pytest.raises(TypeError, match="Colour"):
-        tess_el.literal(Colour.RED)
+    with pytest.raises(TypeError, match="Color"):
+        tess_el.literal(Color.RED)
     assert tess_el.literal(Level.LOW) == "3"
 
 

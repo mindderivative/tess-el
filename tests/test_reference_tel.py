@@ -1,4 +1,4 @@
-"""Every table of the behaviour reference, run against TEL as a set (step 3, phase 7).
+"""Every table of the behavior reference, run against TEL as a set (step 3, phase 7).
 
 The tables were first proved against `expr.py`, where they came from (those tests were retired when
 Tesserae UI deleted `expr.py`, 2026-11-15). This is the same tables against TEL, and every case ends

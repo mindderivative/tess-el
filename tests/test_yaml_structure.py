@@ -69,7 +69,7 @@ def walk(nodes, scope, states, trail=()):
             states[where] = result.state
             for entry in result.entries:
                 child = entry.scope(scope)
-                out.append(realise(node, child, states, trail + (entry.name,), entry.name))
+                out.append(realize(node, child, states, trail + (entry.name,), entry.name))
         elif "if" in node:
             chain = [node]
             while i < len(nodes) and ("elif" in nodes[i] or "else" in nodes[i]):
@@ -84,13 +84,13 @@ def walk(nodes, scope, states, trail=()):
             if chosen is None and "else" in chain[-1]:
                 chosen = len(tests)  # the `else` is the member after the conditions
             if chosen is not None:
-                out.append(realise(chain[chosen], scope, states, trail))
+                out.append(realize(chain[chosen], scope, states, trail))
         else:
-            out.append(realise(node, scope, states, trail))
+            out.append(realize(node, scope, states, trail))
     return out
 
 
-def realise(node, scope, states, trail, name=None):
+def realize(node, scope, states, trail, name=None):
     made = {"name": name or node.get("name")}
     if "label" in node:
         label = tess_el.compile_expression(str(node["label"]), language=LANG)

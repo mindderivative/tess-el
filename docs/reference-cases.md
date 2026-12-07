@@ -1,6 +1,6 @@
-# The `expr.py` behaviour reference
+# The `expr.py` behavior reference
 
-Step 2 ports Tesserae UI's `tests/test_expr.py` as a behaviour reference for TEL. The tests are
+Step 2 ports Tesserae UI's `tests/test_expr.py` as a behavior reference for TEL. The tests are
 `expr.py`'s, written for its API and its Python-like syntax; TEL's syntax is not decided
 (brief section 9). So what is ported is **data**: tables of expressions with the outcome each must
 have, in `reference/cases.py`. They ran against `expr.py` (`tests/test_reference_expr_py.py`) until

@@ -313,7 +313,7 @@ def test_a_property_is_reported_by_its_own_path_and_not_by_what_it_reads():
     assert result == (12, frozenset({"r.Top_Bar.Area"}))
 
 
-# -- behaviour that must not change ---------------------------------------------------------------
+# -- behavior that must not change ---------------------------------------------------------------
 
 
 def test_the_value_is_the_one_evaluate_gives():

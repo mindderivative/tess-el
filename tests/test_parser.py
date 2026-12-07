@@ -555,7 +555,7 @@ def test_parsed_is_immutable():
 
 
 def test_a_node_that_is_neither_allowed_nor_named_is_refused_too():
-    # defence in depth: a node type Python adds later is not allowed until it is listed
+    # defense in depth: a node type Python adds later is not allowed until it is listed
     from tess_el._parser import _Checker
 
     tree = ast.Expression(body=ast.Pass())  # type: ignore[arg-type]

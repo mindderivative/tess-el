@@ -891,7 +891,7 @@ def unknown_name(S: Site, pos: int, R: Run, name: str) -> TelError:
     names = getattr(R.scope, "names", None)
     known: list[str] = []
     if callable(names):
-        try:  # a hint is a favour: the host's names() failing must not hide the real error
+        try:  # a hint is a courtesy: the host's names() failing must not hide the real error
             known = [str(n) for n in names()]
         except Exception:
             known = []
@@ -931,7 +931,7 @@ class Compiler:
 
     def compile(self, node: ast.AST) -> Fn:
         method = _DISPATCH.get(type(node))
-        if method is None:  # the parser allows nothing else; defence in depth
+        if method is None:  # the parser allows nothing else; defense in depth
             raise self.S.fail(
                 pack_position(node), "disallowed-construct", f"{type(node).__name__} cannot run"
             )

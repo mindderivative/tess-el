@@ -17,7 +17,7 @@ evaluates *values and structure only*: no file, process, network or system acces
 Python-like subset, checked against a whitelist: anything not listed here is refused.
 
 Sources: the decisions in [`decisions.md`](decisions.md), the brief's requirements T1 to T14, and the
-behaviour of Tesserae UI's `expr.py` (read for reference; see
+behavior of Tesserae UI's `expr.py` (read for reference; see
 [`reference-cases.md`](reference-cases.md)).
 
 ## 1. Decisions needed
@@ -995,7 +995,7 @@ text is read once) and size. Both are pinned by tests in the proof phase, which 
 | Phase | Work | Decisions |
 |---|---|---|
 | 1. Spec | This section, approved. | all |
-| 2. Literals and fill | `literal`, `fill`, `fill_template` in `tess_el/_fill.py`, with a randomised round-trip test (the filled text reads back to the value) and the size and mistake rules. | 6A to 6H, 6K, 6L |
+| 2. Literals and fill | `literal`, `fill`, `fill_template` in `tess_el/_fill.py`, with a randomized round-trip test (the filled text reads back to the value) and the size and mistake rules. | 6A to 6H, 6K, 6L |
 | 3. Canonical form | `Expression.canonical` (and `Template.canonical`, removed in 0.2.0), and the parity tests for P5 (text, filled text and `?:` spelling agree). | 6I |
 | 4. Repeater parts | `compile_repeater_parts`, the shared reader, origins for each piece. | 6J |
 | 5. Prove it | A small Python-built tree against a text-built one (stand-in for the Shell, as in step 5), the security review, benchmarks, README and docs as built. | all |

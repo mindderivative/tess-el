@@ -161,13 +161,13 @@ uv pip install --group docs       # then: mkdocs serve (the site), mkdocs build 
 
 Work is tracked on the [TEL (tess-el) board](https://github.com/users/mindderivative/projects/4)
 (`python tools/board.py status`). `graphify update .` rebuilds the local code graph.
-Benchmarks: [`docs/benchmarks.md`](https://github.com/mindderivative/tess-el/blob/main/docs/benchmarks.md) (the `expr.py` baseline). Behaviour reference: [`docs/reference-cases.md`](https://github.com/mindderivative/tess-el/blob/main/docs/reference-cases.md).
+Benchmarks: [`docs/benchmarks.md`](https://github.com/mindderivative/tess-el/blob/main/docs/benchmarks.md) (the `expr.py` baseline). Behavior reference: [`docs/reference-cases.md`](https://github.com/mindderivative/tess-el/blob/main/docs/reference-cases.md).
 Agent instructions are in [`AGENTS.md`](AGENTS.md); project skills are in `.agents/skills/`.
 
 ## Versioning
 
 See [`docs/versioning.md`](https://github.com/mindderivative/tess-el/blob/main/docs/versioning.md).
 
-## Licence
+## License
 
 [MIT](https://github.com/mindderivative/tess-el/blob/main/LICENSE)

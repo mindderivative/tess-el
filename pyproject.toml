@@ -36,7 +36,7 @@ docs = ["mkdocs>=1.6,<2", "mkdocs-material>=9.5"]
 packages = ["src/tess_el"]
 
 [tool.hatch.build.targets.sdist]
-# What ships is the library, its licence and the docs that describe the language. Not the agent
+# What ships is the library, its license and the docs that describe the language. Not the agent
 # instructions, hooks, skills, benchmarks, the reference corpus or the brief (some are machine-local
 # or third-party, and `.claude/settings.local.json` is hidden from git but not from the build).
 include = [

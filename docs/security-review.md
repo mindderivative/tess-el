@@ -285,7 +285,7 @@ redundant branch, as in steps 3 to 6.
 
 ## Not covered yet
 
-- Free-threaded Python (3.14t): the parser serialises its warnings guard with a lock and a compiled
+- Free-threaded Python (3.14t): the parser serializes its warnings guard with a lock and a compiled
   expression keeps no state between calls, but this has not been run on a free-threaded build.
 - Adversarial timing under a slow machine: the tests' ceilings are generous and the real figures are
   milliseconds, but nothing measures worst-case cost per step.

@@ -26,7 +26,7 @@ from tess_el.limits import DEFAULT_LIMITS, Limits, limit_code
 from tess_el.origin import Origin
 
 # `ast.parse` reports some problems as warnings, and the warnings filter is process-wide, so
-# reading is serialised: concurrent calls neither print warnings nor change each other's filters.
+# reading is serialized: concurrent calls neither print warnings nor change each other's filters.
 _READ_LOCK = threading.Lock()
 
 _PLAIN_CONSTANTS = (type(None), bool, int, float, str)

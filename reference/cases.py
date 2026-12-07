@@ -1,4 +1,4 @@
-"""The behaviour reference: cases ported from Tesserae UI's `tests/test_expr.py` (commit d31a671).
+"""The behavior reference: cases ported from Tesserae UI's `tests/test_expr.py` (commit d31a671).
 
 The tables are copied verbatim, so they are written in `expr.py`'s syntax (Python expressions). TEL's
 syntax is not decided: if it differs, a case is translated, never silently dropped. What was left out,
@@ -212,7 +212,7 @@ ESCAPES = [
     "__name__",
     "__file__",
     "_trap",
-    # unicode normalisation to a dunder
+    # unicode normalization to a dunder
     "().＿＿class＿＿",
     "＿＿import＿＿('os')",
     "ｅval('1')",
