@@ -1,6 +1,7 @@
 """TEL, the Tesserae Expression Language."""
 
 from tess_el._fill import fill, literal
+from tess_el.analysis import Analysis, Diagnostic, Token, analyze
 from tess_el.condition import Condition, compile_condition, select, select_tracked
 from tess_el.errors import (
     TelError,
@@ -27,8 +28,10 @@ from tess_el.scope import MapScope, Scope
 __version__ = "0.2.0"
 
 __all__ = [
+    "Analysis",
     "Condition",
     "DEFAULT_LIMITS",
+    "Diagnostic",
     "LANGUAGE",
     "Entry",
     "Expression",
@@ -40,6 +43,7 @@ __all__ = [
     "Repeater",
     "RepeaterState",
     "Scope",
+    "Token",
     "Tracked",
     "TelError",
     "TelEvaluationError",
@@ -47,6 +51,7 @@ __all__ = [
     "TelSyntaxError",
     "TelVersionError",
     "__version__",
+    "analyze",
     "compile_condition",
     "compile_expression",
     "compile_repeater",

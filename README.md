@@ -62,6 +62,10 @@ with one written as text (compare within one run; do not store it):
 ```python
 tess_el.compile_expression("a<20", language="0.1").canonical  # 'a < 20'
 tess_el.compile_expression("c ? a : b", language="0.1").canonical  # 'a if c else b'
+
+# For an editor: the first error with character offsets, and token spans for highlighting.
+analysis = tess_el.analyze("a +")
+analysis.diagnostics[0].code, analysis.diagnostics[0].start  # ('syntax-error', 0)
 ```
 
 A repeater reads a header (`item in items`, or `i, item in enumerate(items)`) and a key expression,
