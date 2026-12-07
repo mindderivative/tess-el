@@ -7,7 +7,7 @@ env:
   UV_PYTHON_PREFERENCE: managed
 defaults:
   run:
-    shell: bash
+    shell: bash -eo pipefail {0}
 jobs:
   test:
     name: Test (Python ${{ matrix.python }})
