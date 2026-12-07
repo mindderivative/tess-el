@@ -59,6 +59,7 @@ validation:
 nav:
   - Overview: index.md
   - Language specification: language.md
+  - Editor support: editors.md
   - Error codes: error-codes.md
   - Security review: security-review.md
   - Decisions: decisions.md

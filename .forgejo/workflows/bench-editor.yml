@@ -1,0 +1,24 @@
+name: Editor benchmark
+# Reports analyze() and completions() timings on the CI runner (not gating; start it by hand).
+on:
+  workflow_dispatch:
+env:
+  UV_PYTHON_PREFERENCE: managed
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+jobs:
+  bench:
+    name: Editor entry point timings
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: uv sync --python 3.14
+      - run: uv run python benchmarks/editor.py

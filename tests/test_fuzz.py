@@ -290,3 +290,44 @@ def test_a_literal_reads_back_as_the_same_value(value):
     assert repr(got) == repr(value)
     got = run(tess_el.fill("[$v, $v]", {"v": value}))
     assert repr(got) == repr([value, value])
+
+
+# -- the editor entry points never raise -----------------------------------------------------------
+
+
+def spans_are_inside(text, analysis):
+    for d in analysis.diagnostics:
+        assert 0 <= d.start <= d.end <= len(text), (text, d)
+    last = 0
+    for t in analysis.tokens:
+        assert last <= t.start < t.end <= len(text), (text, t)
+        last = t.start
+
+
+@FUZZ
+@given(st.text(CHARS, max_size=60))
+def test_analyze_and_completions_survive_random_text(text):
+    spans_are_inside(text, tess_el.analyze(text))
+    tess_el.completions(text, ["a.b", "xs"])
+
+
+@FUZZ
+@given(st.text(max_size=40))
+def test_analyze_and_completions_survive_any_unicode_text(text):
+    spans_are_inside(text, tess_el.analyze(text))
+    tess_el.completions(text)
+
+
+@FUZZ
+@given(programs())
+def test_analyze_reports_exactly_what_compiling_raises_for_a_random_program(text):
+    analysis = tess_el.analyze(text)
+    spans_are_inside(text, analysis)
+    try:
+        tess_el.compile_expression(text, language=tess_el.LANGUAGE)
+    except TelError as error:
+        assert [d.code for d in analysis.diagnostics] == [error.code], text
+    else:
+        assert analysis.diagnostics == (), text
+    for cut in range(len(text) + 1):
+        tess_el.completions(text[:cut], NAMES)
