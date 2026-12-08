@@ -9,7 +9,7 @@ raised but not listed here, or listed and never raised, fails it.
 | Code | When |
 |---|---|
 | `empty-expression` | The text is empty or only whitespace. |
-| `syntax-error` | Python cannot read the text as one expression. If the text is valid as statements, the hint says TEL has none. |
+| `syntax-error` | Python cannot read the text as one expression. If the text is valid as statements, the hint says TEL has none. A text that ends too early (`1 +`, `x.`) is reported at its end, with a hint that it looks unfinished; an assignment (`x = 1`) also says to use `==` to compare. |
 | `invalid-text` | The text contains a null byte or a lone surrogate. |
 | `disallowed-construct` | A construct that is not in the language: `lambda`, `:=`, `await`, `yield`, `& \| ^ << >> ~ @`, a t-string, or any syntax-tree node not on the whitelist. |
 | `constant-type` | A constant that is not `None`, `bool`, `int`, `float` or `str`: bytes, complex, `...`. |

@@ -31,6 +31,8 @@ _READ_LOCK = threading.Lock()
 
 _PLAIN_CONSTANTS = (type(None), bool, int, float, str)
 _STATEMENT_WORDS = "TEL is an expression language: it has no statements or assignment"
+_ASSIGNMENT_WORDS = _STATEMENT_WORDS + " (to compare two values, use ==)"
+_UNFINISHED_WORDS = "the expression looks unfinished: something is missing at its end"
 
 
 class Parsed(NamedTuple):
@@ -188,9 +190,12 @@ def _syntax_error(text: str, origin: Origin | None, limits: Limits, exc: SyntaxE
     lines = split_lines(text)
     line = min(max(exc.lineno or 1, 1), len(lines))
     width = len(lines[line - 1]) + 1
+    unfinished = exc.msg == "invalid syntax" and exc.offset == 0  # Python: the text ends too early
     column = min(max(exc.offset or 1, 1), width)
     end = exc.end_offset if exc.end_lineno in (None, exc.lineno) else None
     end_column = min(end, width) if end is not None and end > column else None
+    if unfinished:  # point just past the last character, where the missing part belongs
+        line, column, end_column = len(lines), len(lines[-1]) + 1, None
     position = dict(source=text, line=line, column=column, end_column=end_column, origin=origin)
     message = exc.msg or "invalid syntax"
     if message.startswith("too many nested parentheses"):
@@ -209,10 +214,11 @@ def _syntax_error(text: str, origin: Origin | None, limits: Limits, exc: SyntaxE
     try:
         with _READ_LOCK, warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            ast.parse(text, mode="exec")
-        hint = _STATEMENT_WORDS
+            statements = ast.parse(text, mode="exec")
+        single = len(statements.body) == 1 and isinstance(statements.body[0], ast.Assign)
+        hint = _ASSIGNMENT_WORDS if single else _STATEMENT_WORDS
     except SyntaxError, ValueError, RecursionError, MemoryError:
-        pass
+        hint = _UNFINISHED_WORDS if unfinished else None
     return TelSyntaxError(
         f"syntax error: {message}",
         code="syntax-error",
@@ -399,7 +405,10 @@ class _Checker:
                 raise self.fail(keyword.value, "call-unpack", "'**' in a call is not allowed")
             if keyword.arg.startswith("_"):
                 raise self.fail(
-                    keyword, "private-name", f"the argument name '{keyword.arg}' is private"
+                    keyword,
+                    "private-name",
+                    f"the argument name '{keyword.arg}' is private"
+                    " (names starting with _ are not allowed)",
                 )
         func = node.func
         if isinstance(func, ast.Name):
@@ -432,7 +441,12 @@ class _Checker:
                     hint=did_you_mean(func.attr, sorted(self.method_names)),
                 )
         else:
-            raise self.fail(node, "call-target", "only a function or method can be called")
+            raise self.fail(
+                node,
+                "call-target",
+                "only a function or method can be called",
+                hint="call a built-in function or a method of a value, as in len(x) or x.upper()",
+            )
         self.children(node, depth)
 
     def _isinstance(self, node: ast.Call) -> None:
@@ -487,7 +501,11 @@ class _Checker:
     def _targets(self, target: ast.AST) -> set[str]:
         if isinstance(target, ast.Name):
             if target.id.startswith("_") and target.id != "_":
-                raise self.fail(target, "private-name", f"the name '{target.id}' is private")
+                raise self.fail(
+                    target,
+                    "private-name",
+                    f"the name '{target.id}' is private (names starting with _ are not visible)",
+                )
             return {target.id}
         if isinstance(target, ast.Tuple | ast.List):
             found: set[str] = set()

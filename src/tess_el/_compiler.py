@@ -933,7 +933,9 @@ class Compiler:
         method = _DISPATCH.get(type(node))
         if method is None:  # the parser allows nothing else; defense in depth
             raise self.S.fail(
-                pack_position(node), "disallowed-construct", f"{type(node).__name__} cannot run"
+                pack_position(node),
+                "disallowed-construct",
+                f"{type(node).__name__} is not allowed in an expression",
             )
         return method(self, node)
 

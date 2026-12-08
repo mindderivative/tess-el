@@ -577,7 +577,26 @@ def test_text_that_is_a_statement_says_that_tel_has_none(source):
 
 
 def test_text_that_is_not_a_statement_either_has_no_such_hint():
-    assert refused("x +", "syntax-error").hint is None
+    assert "no statements" not in (refused("x b", "syntax-error").hint or "")
+    assert refused("x b", "syntax-error").hint is None
+
+
+def test_an_assignment_hint_says_how_to_compare():
+    assert "use ==" in refused("x = 1", "syntax-error").hint
+    assert "use ==" not in refused("import os", "syntax-error").hint
+
+
+@pytest.mark.parametrize("source", ["x +", "x.", "a and", "not", "[1, 2,"])
+def test_text_that_ends_too_early_points_past_its_end_and_says_so(source):
+    error = refused(source, "syntax-error")
+    if "never closed" in error.message:
+        return
+    assert (error.line, error.column) == (1, len(source) + 1)
+    assert error.hint is not None and "unfinished" in error.hint
+
+
+def test_call_target_hint_names_what_can_be_called():
+    assert "len(x)" in refused("1(2)", "call-target").hint
 
 
 @pytest.mark.parametrize("n", [500, 3000, 20_000])

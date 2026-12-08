@@ -21,7 +21,7 @@ def kinds(text):
 @pytest.mark.parametrize(
     ("text", "code", "start", "end"),
     [
-        ("a +", "syntax-error", 0, 1),
+        ("a +", "syntax-error", 3, 3),
         ("", "empty-expression", 0, 0),
         ("_hidden + 1", "private-name", 0, 7),
         ("x._secret", "private-attribute", 0, 9),
