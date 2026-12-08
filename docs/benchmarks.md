@@ -476,3 +476,19 @@ There is no module-level mutable state besides the reader's lock; compiled objec
 It takes about 90 seconds. Run it on an idle machine, with nothing else building. Add an adapter to
 `ADAPTERS` in `benchmarks/run.py` to measure TEL; keep the workload names, and translate sources if
 the syntax differs.
+
+## Editor entry points
+
+`benchmarks/editor.py` times `analyze` and `completions`, the calls a language server makes on every
+keystroke (the `bench-editor.yml` workflow runs it on the CI runner, by hand). Median microseconds
+per call on the Forgejo runner, Python 3.14.10, 2026-12-07:
+
+| Text | Characters | `analyze` | `completions` |
+|---|---:|---:|---:|
+| short | 20 | 22.7 | 1.9 |
+| typical | 75 | 50.6 | 41.8 |
+| long | 1027 | 863.9 | 65.2 |
+| broken (unclosed bracket) | 17 | 37.0 | 24.4 |
+
+`analyze` is mostly the compile `compile_expression` does anyway (about 55%) and the tokenizing of the
+text; about 0.6 ms for one kilobyte of expression was measured on a development machine.

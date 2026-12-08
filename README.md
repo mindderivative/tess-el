@@ -66,7 +66,10 @@ tess_el.compile_expression("c ? a : b", language="0.1").canonical  # 'a if c els
 # For an editor: the first error with character offsets, and token spans for highlighting.
 analysis = tess_el.analyze("a +")
 analysis.diagnostics[0].code, analysis.diagnostics[0].start  # ('syntax-error', 0)
+tess_el.completions("battery.pe", ["battery.percent"])[0].label  # 'percent'
 ```
+
+Editors and language servers: `analyze`, `completions`, `hover` and a TextMate grammar are described in [`docs/editors.md`](https://github.com/mindderivative/tess-el/blob/main/docs/editors.md).
 
 A repeater reads a header (`item in items`, or `i, item in enumerate(items)`) and a key expression,
 and gives the list's items with their keys. The host owns the `for:` and `key:` keys and builds the

@@ -35,6 +35,7 @@ colon followed by a space ends a plain scalar.
 | If you want | Read |
 |---|---|
 | The language and the API, section by section | [Language specification](language.md) |
+| Grammar, diagnostics, completion and hover for editors | [Editor support](editors.md) |
 | What every error code means | [Error codes](error-codes.md) |
 | What is protected, how it is checked, what is not guaranteed | [Security review](security-review.md) |
 | Why a choice was made | [Decisions](decisions.md) |
