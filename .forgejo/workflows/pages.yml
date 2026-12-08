@@ -1,0 +1,71 @@
+name: Pages
+# Builds the MkDocs site and publishes it on the local git-pages server: the main branch at
+# http://phil.pages.home.arpa/<repo>/ and a pull request preview (7 days) at
+# http://phil.preview.pages.home.arpa/<repo>@<number>/. The GitHub Pages deploy (docs.yml on GitHub)
+# is separate and untouched. Public docs only: the site is readable by anyone on the LAN.
+on:
+  push:
+    branches: [main]
+  pull_request:
+concurrency:
+  group: pages-${{ forgejo.ref }}
+  cancel-in-progress: ${{ forgejo.event_name == 'pull_request' }}
+env:
+  UV_PYTHON_PREFERENCE: managed
+  NO_MKDOCS_2_WARNING: "1"
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+jobs:
+  publish:
+    name: Build and publish the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Work out where the site is served
+        run: |
+          repo="${{ forgejo.event.repository.name }}"
+          if [ "${{ forgejo.event_name }}" = "pull_request" ]; then
+            url="http://phil.preview.pages.home.arpa/${repo}@${{ forgejo.event.number }}/"
+          else
+            url="http://phil.pages.home.arpa/${repo}/"
+          fi
+          echo "PAGES_URL=${url}" >> "$GITHUB_ENV"
+          # a build-only config: the real one with the pages URL (links, search and assets resolve there)
+          # and no Google Fonts (the LAN copy must not load fonts from the internet)
+          printf 'INHERIT: mkdocs.yml\nsite_url: %s\ntheme:\n  font: false\n' "${url}" > mkdocs-pages.yml
+          cat mkdocs-pages.yml
+      - name: Install uv
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Build the site
+        run: uv run --only-group docs --python 3.14 mkdocs build --strict -f mkdocs-pages.yml -d _site
+      - name: Check the built site has no GitHub Pages links
+        run: |
+          if grep -rl "mindderivative.github.io" _site; then
+            echo "the built site still points at the GitHub Pages host (see the files above)"
+            exit 1
+          fi
+          if grep -rl "fonts.googleapis.com\|fonts.gstatic.com" _site; then
+            echo "the built site still loads fonts from Google (see the files above)"
+            exit 1
+          fi
+      - name: Get git-pages-cli (pinned release)
+        run: |
+          curl -fsSL -o /usr/local/bin/git-pages-cli https://codeberg.org/git-pages/git-pages-cli/releases/download/v1.13.2/git-pages-cli.linux-amd64
+          echo "549b131635da3eb10c1779ffbfb2a6c473d7b4c0309a424a696bc3136fb220f3  /usr/local/bin/git-pages-cli" | sha256sum -c -
+          chmod +x /usr/local/bin/git-pages-cli
+      - name: Publish the main branch
+        if: ${{ forgejo.event_name == 'push' }}
+        env:
+          GIT_PAGES_TOKEN: ${{ forgejo.token }}
+        run: git-pages-cli "${PAGES_URL}" --upload-dir _site --strict --comment ${{ forgejo.sha }}
+      - name: Publish a pull request preview (expires)
+        if: ${{ forgejo.event_name == 'pull_request' }}
+        env:
+          GIT_PAGES_TOKEN: ${{ forgejo.token }}
+        run: git-pages-cli "${PAGES_URL}" --upload-dir _site --strict --expires 7 --comment ${{ forgejo.sha }}
