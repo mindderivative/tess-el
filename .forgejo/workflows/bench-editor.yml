@@ -1,5 +1,6 @@
 name: Editor benchmark
-# Reports analyze() and completions() timings on the CI runner (not gating; start it by hand).
+# Reports analyze() and completions() timings and the compile-phase breakdown on the CI runner
+# (not gating; start it by hand).
 on:
   workflow_dispatch:
 env:
@@ -22,3 +23,4 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: uv sync --python 3.14
       - run: uv run python benchmarks/editor.py
+      - run: uv run python benchmarks/phases.py
