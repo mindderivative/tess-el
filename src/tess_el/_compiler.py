@@ -99,6 +99,13 @@ def type_name(value: object) -> str:
     return type(value).__name__
 
 
+def _mixed_hint(op: type[ast.operator], a: object, b: object) -> str | None:
+    """How to fix `text + number`: convert one side."""
+    if op is ast.Add and {type(a), type(b)} & {int, float} and str in {type(a), type(b)}:
+        return "convert the number with str(), or the text with int() or float()"
+    return None
+
+
 def inert(value: object) -> bool:
     return type(value) in INERT_TYPES or isinstance(value, INERT_BASES)
 
@@ -245,6 +252,7 @@ def arithmetic(S: Site, R: Run, pos: int, op: type[ast.operator], a: Any, b: Any
             pos,
             "bad-operand",
             f"cannot use {_SYMBOLS[op]} on {type_name(a)} and {type_name(b)}",
+            _mixed_hint(op, a, b),
         ) from None
     if type(result) is int:
         check_int(S, pos, result)

@@ -111,6 +111,8 @@ class Expression:
             return self._fn(lookup, run)
         except RecursionError:
             raise self._too_deep() from None
+        except TelError as error:  # the closures it ran through are not the reader's business
+            raise error.with_traceback(None) from None
 
     def evaluate_tracked(self, scope: Scope) -> Tracked:
         """Evaluate, and also say which paths the evaluation actually read from `scope`.
@@ -137,7 +139,7 @@ class Expression:
         except RecursionError:
             raise attach(self._too_deep(), reads) from None
         except TelError as error:
-            raise attach(error, reads) from None
+            raise attach(error, reads).with_traceback(None) from None
         return tuple.__new__(Tracked, (value, frozenset(reads)))
 
     def _run(self, run: Run, lookup: Any = None) -> Any:
@@ -201,26 +203,29 @@ def compile_checked(
     source: str, *, origin: Origin | None, limits: Limits, registry: Registry
 ) -> Expression:
     """`compile_expression` after the language and the registry have been checked."""
-    source, limits, origin = as_text(source), check_limits(limits), check_origin(origin)
-    parsed = parse(
-        source,
-        origin=origin,
-        limits=limits,
-        functions=registry.call_names,
-        method_names=registry.method_names,
-    )
     try:
-        fn, slots, paths = compile_tree(parsed, limits, registry)
-    except RecursionError:
-        raise TelLimitError(
-            f"the expression is nested more than {limits.max_depth} deep",
-            code=limit_code("max_depth"),
-            source=parsed.text,
-            line=1,
-            column=1,
-            origin=parsed.origin,
-        ) from None
-    return Expression(fn, slots, paths, parsed, limits)
+        source, limits, origin = as_text(source), check_limits(limits), check_origin(origin)
+        parsed = parse(
+            source,
+            origin=origin,
+            limits=limits,
+            functions=registry.call_names,
+            method_names=registry.method_names,
+        )
+        try:
+            fn, slots, paths = compile_tree(parsed, limits, registry)
+        except RecursionError:
+            raise TelLimitError(
+                f"the expression is nested more than {limits.max_depth} deep",
+                code=limit_code("max_depth"),
+                source=parsed.text,
+                line=1,
+                column=1,
+                origin=parsed.origin,
+            ) from None
+        return Expression(fn, slots, paths, parsed, limits)
+    except TelError as error:  # the checker frames it ran through are not the reader's business
+        raise error.with_traceback(None) from None
 
 
 class Tracked(NamedTuple):

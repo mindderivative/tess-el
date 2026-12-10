@@ -18,6 +18,7 @@ here (`docs/versioning.md`).
 - Linux only for now: Windows and macOS are paused until the Tesserae framework is stable and mature. CI and releases already run on Linux only; the package classifier is now `Operating System :: POSIX :: Linux` (was `OS Independent`). TEL is pure Python and has no platform-specific code.
 - GitHub runs only the release and docs workflows: the disabled `.github/workflows/ci.yml` is removed; CI runs on Forgejo.
 - Clearer syntax errors: a text that ends too early (`1 +`, `x.`) is now reported at its end (it pointed at the start) with the hint that it looks unfinished; an assignment (`x = 1`) says to use `==` to compare; `call-target` names what can be called; a private loop variable or argument gets the same explanation as a private name; an unreachable internal message no longer says `cannot run`.
+- Errors raised while reading or evaluating nested text no longer carry TEL's internal frames (a deeply nested mistake gave a traceback of 60 and more frames; it is now two or three, the call into TEL and the raise). `text + number` says how to convert. A new page, `docs/examples.md`, shows ten small slots with their output and runs as a test.
 
 ## 0.2.0
 

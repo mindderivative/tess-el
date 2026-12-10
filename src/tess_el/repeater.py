@@ -437,7 +437,10 @@ class Repeater:
         key that is not an int, a str or a tuple of those is `bad-key-type`, and two items with one
         key are `duplicate-key`. The list and every key share one `max_steps` budget. Errors from
         the list or a key are the usual ones, positioned in the header or the key."""
-        return self._evaluate(scope, None, None)[0]
+        try:
+            return self._evaluate(scope, None, None)[0]
+        except TelError as error:
+            raise error.with_traceback(None) from None
 
     def reconcile(self, scope: Scope, state: RepeaterState) -> Reconciliation:
         """The entries of the list in `scope` against `state`, the state the last call returned
@@ -449,7 +452,10 @@ class Repeater:
         call. Nothing is changed when an error is raised: keep the state you had. A state made by
         a repeater with another `name` is a `ValueError`."""
         _need_state(state, self.name)
-        return self._reconcile(*self._evaluate(scope, None, state), state)
+        try:
+            return self._reconcile(*self._evaluate(scope, None, state), state)
+        except TelError as error:  # the closures it ran through are not the reader's business
+            raise error.with_traceback(None) from None
 
     def reconcile_tracked(self, scope: Scope, state: RepeaterState) -> Tracked:
         """`reconcile`, with the paths the list and the keys read: a `Tracked` whose value is the
@@ -460,7 +466,7 @@ class Repeater:
         try:
             result = self._reconcile(*self._evaluate(scope, reads, state), state)
         except TelError as error:
-            raise attach(error, reads) from None
+            raise attach(error, reads).with_traceback(None) from None
         return tuple.__new__(Tracked, (result, frozenset(reads)))
 
     def _evaluate(
