@@ -1,6 +1,6 @@
 # Examples
 
-Ten small expressions of the kind a slot holds, with what they give. Every block on this page runs
+Eleven small expressions of the kind a slot holds, with what they give. Every block on this page runs
 in the test suite (`tests/test_examples.py`), so the output shown is the output you get.
 
 Each example compiles the text once and evaluates it against a scope, a mapping of the names the
@@ -103,4 +103,23 @@ An error says where it is and what was meant, and carries no stack trace of TEL'
 1:1: cannot use + on str and int (convert the number with str(), or the text with int() or float())
     'Level: ' + level
     ^^^^^^^^^^^^^^^^^
+```
+
+## 11. A function the host provides
+
+The host adds its own functions with `functions=`; a text-lookup function such as `tr` for
+translated text needs no change to the language. The editor functions take the same names, so they
+are completed and explained too.
+
+```pycon
+>>> catalog = {"battery.low": "Battery low", "battery.low.de": "Akku schwach"}
+>>> expr = tess_el.compile_expression(
+...     "tr('battery.low') + ' (' + str(level) + '%)'",
+...     language="0.1",
+...     functions={"tr": lambda key: catalog.get(key, key)},
+... )
+>>> expr.evaluate(tess_el.MapScope({"level": 15}))
+'Battery low (15%)'
+>>> [item.label for item in tess_el.completions("t", functions=["tr"])][:1]
+['tr']
 ```

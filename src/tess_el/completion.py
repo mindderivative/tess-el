@@ -36,7 +36,14 @@ _CONSTANTS = ("True", "False", "None")
 _ORDER: dict[str, int] = {
     kind: rank
     for rank, kind in enumerate(
-        ("variable", "property", "function", "method", "constant", "keyword")
+        (
+            "variable",
+            "property",
+            "function",
+            "method",
+            "constant",
+            "keyword",
+        )
     )
 }
 _PARTIAL = re.compile(r"[A-Za-z_][A-Za-z0-9_]*$|[0-9][A-Za-z0-9_.]*$")
@@ -46,7 +53,9 @@ _LOOP_NAMES = re.compile(
 )
 
 
-def completions(text_before_cursor: str, names: Names = ()) -> list[Completion]:
+def completions(
+    text_before_cursor: str, names: Names = (), *, functions: Iterable[str] = ()
+) -> list[Completion]:
     """The items to offer after `text_before_cursor`, an expression typed up to the cursor.
 
     `names` are the host's dotted paths (`"battery.percent"`, `"workspaces"`), or a mapping of each
@@ -56,9 +65,10 @@ def completions(text_before_cursor: str, names: Names = ()) -> list[Completion]:
     allows
     (the type of the value is not known here, so the methods of every type are listed, and
     evaluation checks the real one). Elsewhere: the host's names, the loop variables the text has
-    already bound, the built-in functions, the constants and the keywords. Nothing is offered inside
-    a string or a number. Items start with the partial word being typed, ignoring case, in a stable
-    order. Never raises.
+    already bound, the built-in functions and the host's `functions` (the names passed to
+    `compile_expression(functions=...)`, e.g. `tr`), the constants and the keywords. Nothing is
+    offered inside a string or a number. Items start with the partial word being typed, ignoring
+    case, in a stable order. Never raises.
     """
     text = text_before_cursor
     if _in_string(text):
@@ -101,6 +111,8 @@ def completions(text_before_cursor: str, names: Names = ()) -> list[Completion]:
                 add(name, "variable", "loop variable")
         for function in sorted(BUILTIN_NAMES):
             add(function, "function", "built-in function")
+        for function in sorted(set(functions) - BUILTIN_NAMES):
+            add(function, "function", "host function")
         for constant in _CONSTANTS:
             add(constant, "constant", "constant")
         for word in _KEYWORDS:
@@ -150,13 +162,16 @@ def _in_string(text: str) -> bool:
     return bool(stack) and stack[-1][2] == 0
 
 
-def hover(text: str, offset: int, names: Names = ()) -> Hover | None:
+def hover(
+    text: str, offset: int, names: Names = (), *, functions: Iterable[str] = ()
+) -> Hover | None:
     """What to show for the name at character `offset` of `text`, or `None` for nothing.
 
     A host name (a dotted path read up to the word under the cursor, so hovering `percent` in
     `battery.percent` explains the whole path) shows its type and doc; a built-in function or a
     method says so; a keyword or constant is named. Words inside a string give `None`. Never raises.
     """
+    functions = frozenset(functions)
     if not 0 <= offset <= len(text) or _in_string(text[:offset]):
         return None
     for word in _WORD.finditer(text):
@@ -181,6 +196,8 @@ def hover(text: str, offset: int, names: Names = ()) -> Hover | None:
         body = f"{label}: method"
     elif label in BUILTIN_NAMES:
         body = f"{label}: built-in function"
+    elif label in functions:
+        body = f"{label}: host function"
     elif label in _CONSTANTS:
         body = f"{label}: constant"
     elif label in _KEYWORDS:

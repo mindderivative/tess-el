@@ -19,8 +19,8 @@ def frames(error: BaseException) -> int:
     return count
 
 
-def test_the_page_has_its_ten_examples():
-    assert len(re.findall(r"^## \d+\. ", PAGE.read_text(), re.M)) == 10
+def test_the_page_has_its_examples():
+    assert len(re.findall(r"^## \d+\. ", PAGE.read_text(), re.M)) == 11
 
 
 def test_the_blocks_run_in_order_in_one_namespace():

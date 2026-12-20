@@ -12,6 +12,7 @@ here (`docs/versioning.md`).
 - `analyze(text)`, for editors and language servers: returns an `Analysis` with `diagnostics` (the error `compile_expression` would raise, as a `Diagnostic` with 0-based character offsets into the text, its code, message and hint) and `tokens` (`Token` spans with a kind, for semantic highlighting, found even when the text does not parse). It never raises for any `str` and evaluates nothing.
 - `completions(text_before_cursor, names)`, for editors: the items to offer at the end of the text typed so far (the host's dotted names, loop variables, built-in functions, methods after a dot, constants, keywords). It offers nothing inside a string or a number and never raises.
 - `completions` takes the host's names as a mapping of a path to `{"type", "doc"}` as well as plain paths, and `Completion` has a `doc` field. New `hover(text, offset, names)` explains the name, built-in, method, keyword or constant at an offset.
+- `completions` and `hover` take `functions=` (the host's function names, as given to `compile_expression`), so a host function such as `tr` is completed and explained. `docs/examples.md` shows a host-provided `tr()`.
 
 ### Changed
 

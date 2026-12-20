@@ -137,3 +137,11 @@ def test_hover_never_raises_and_spans_a_word(text, offset):
     result = hover(text, offset, TYPED)
     if result is not None:
         assert 0 <= result.start < result.end <= len(text)
+
+
+def test_host_functions_are_completed_and_explained():
+    got = {i.label: i for i in completions("t", functions=["tr", "len"])}
+    assert got["tr"].kind == "function" and got["tr"].detail == "host function"
+    assert [i.label for i in completions("l", functions=["len"])].count("len") == 1  # built-in once
+    assert hover("tr('hello')", 1, functions=["tr"]) == Hover(0, 2, "tr: host function")
+    assert hover("tr('hello')", 1) is None

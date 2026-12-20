@@ -43,7 +43,7 @@ tess_el.completions("battery.pe", ["battery.percent", "battery.state"])
 `names` are the host's dotted paths, or a mapping of each path to `{"type": "number", "doc": "The charge."}` (both keys optional), in which case the items carry the type (as `detail`) and the doc. After a name and a dot, the next parts of the paths that start
 with that name are offered, plus every method TEL allows (the type of the value is not known, so the
 methods of every type are listed; evaluation checks the real one). Elsewhere it offers the host's
-names, the loop variables the text has already bound (`for x in ...`), the built-in functions, the
+names, the host's functions (`functions=[...]`, the names given to `compile_expression`), the loop variables the text has already bound (`for x in ...`), the built-in functions, the
 constants and the keywords. Nothing is offered inside a string or a number, and a field of an
 f-string counts as code. Items start with the partial word typed so far, ignoring case, in a stable
 order: variables, properties, functions, methods, constants, keywords. It never raises.
