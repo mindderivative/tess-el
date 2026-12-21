@@ -107,19 +107,25 @@ An error says where it is and what was meant, and carries no stack trace of TEL'
 
 ## 11. A function the host provides
 
-The host adds its own functions with `functions=`; a text-lookup function such as `tr` for
-translated text needs no change to the language. The editor functions take the same names, so they
-are completed and explained too.
+A translation function such as `T` needs no change to the language: the host registers it with
+`functions=`, and the call passes plain values, including keyword arguments, which the host
+function receives as its keyword arguments. The editor functions take the same names, so `T` is
+completed and explained too.
 
 ```pycon
->>> catalog = {"battery.low": "Battery low", "battery.low.de": "Akku schwach"}
->>> expr = tess_el.compile_expression(
-...     "tr('battery.low') + ' (' + str(level) + '%)'",
-...     language="0.1",
-...     functions={"tr": lambda key: catalog.get(key, key)},
-... )
->>> expr.evaluate(tess_el.MapScope({"level": 15}))
-'Battery low (15%)'
->>> [item.label for item in tess_el.completions("t", functions=["tr"])][:1]
-['tr']
+>>> catalog = {"Cancel": "Abbrechen"}
+>>> def T(msgid, plural=None, n=None, context=None, **params):
+...     text = catalog.get(msgid, msgid) if plural is None or n == 1 else plural
+...     return text.format_map({**params, **({"n": n} if n is not None else {})})
+>>> def show(text, **names):
+...     expression = tess_el.compile_expression(text, language="0.1", functions={"T": T})
+...     return expression.evaluate(tess_el.MapScope(names))
+>>> show("T('Cancel')")
+'Abbrechen'
+>>> show("T('{n} file', 'files', count, count=count)", count=3)
+'files'
+>>> show("T('Hello {name}', name=user.name)", user={"name": "Ada"})
+'Hello Ada'
+>>> [item.label for item in tess_el.completions("T", functions=["T"])][:1]
+['T']
 ```

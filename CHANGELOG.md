@@ -13,6 +13,7 @@ here (`docs/versioning.md`).
 - `completions(text_before_cursor, names)`, for editors: the items to offer at the end of the text typed so far (the host's dotted names, loop variables, built-in functions, methods after a dot, constants, keywords). It offers nothing inside a string or a number and never raises.
 - `completions` takes the host's names as a mapping of a path to `{"type", "doc"}` as well as plain paths, and `Completion` has a `doc` field. New `hover(text, offset, names)` explains the name, built-in, method, keyword or constant at an offset.
 - `completions` and `hover` take `functions=` (the host's function names, as given to `compile_expression`), so a host function such as `tr` is completed and explained. `docs/examples.md` shows a host-provided `tr()`.
+- A translation function (`T(msgid, plural, n, context, **params)`, ADR-0033) needs no language change: it is a host function, and keyword arguments reach it. `tests/test_host_translator.py` pins that contract and `docs/examples.md` shows it.
 
 ### Changed
 
