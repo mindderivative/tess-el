@@ -32,11 +32,14 @@ chmod 600 ~/.netrc
 echo "NETRC=[$NETRC]"     # must print NETRC=[]: a stray NETRC variable breaks the lookup
 ```
 
-**3. A virtual environment** under `~/tesserae-venv` (not `~/.venv` in the home directory, and never
-the global environment):
+**3. A virtual environment** for the tesserae libraries, in one place of your own, never `~/.venv`
+in the home directory and never the global environment. The path below is the maintainer's layout,
+written as an example: use your own, and set it once in each terminal (the commands on this page
+use `$VENV`):
 
 ```sh
-uv venv --python 3.14+gil ~/tesserae-venv
+VENV=/home/phil/Projects/pyDev/pyEnvs/tesserae-venv
+uv venv --python 3.14+gil "$VENV"
 ```
 
 `3.14+gil` is the normal build with the GIL. Plain `3.14` may pick the free-threaded build, and
@@ -51,7 +54,7 @@ Releases, with their wheel and source archive, are listed at
 ```sh
 cd /tmp
 curl -fL --netrc -O http://192.168.4.202:3000/phil/tess-el/releases/download/v0.2.0/tesserae_el-0.2.0-py3-none-any.whl
-uv pip install --python ~/tesserae-venv/bin/python ./tesserae_el-0.2.0-py3-none-any.whl
+uv pip install --python "$VENV/bin/python" ./tesserae_el-0.2.0-py3-none-any.whl
 ```
 
 ## Install the latest dev build
@@ -59,7 +62,7 @@ uv pip install --python ~/tesserae-venv/bin/python ./tesserae_el-0.2.0-py3-none-
 One command; TEL needs nothing else from the registry:
 
 ```sh
-uv pip install --python ~/tesserae-venv/bin/python \
+uv pip install --python "$VENV/bin/python" \
     --allow-insecure-host 192.168.4.202 --prerelease allow --index-strategy unsafe-best-match \
     --index http://192.168.4.202:3000/api/packages/tesserae/pypi/simple tesserae-el
 ```
@@ -73,7 +76,7 @@ curl -fL --netrc -O http://192.168.4.202:3000/api/packages/tesserae/pypi/files/t
 ## Check what you got
 
 ```sh
-~/tesserae-venv/bin/python -c "import importlib.metadata as m, tess_el; print(m.version('tesserae-el'), tess_el.__version__)"
+"$VENV/bin/python" -c "import importlib.metadata as m, tess_el; print(m.version('tesserae-el'), tess_el.__version__)"
 ```
 
 A dev build prints its own version twice (for example `0.2.1.dev3 0.2.1.dev3`); a release prints
@@ -92,7 +95,7 @@ curl -s --netrc http://192.168.4.202:3000/api/packages/tesserae/pypi/simple/tess
 A library: one line shows that it works.
 
 ```sh
-~/tesserae-venv/bin/python -c "import tess_el; print(tess_el.compile_expression('1 + 2', language='0.1').evaluate(tess_el.MapScope({})))"
+"$VENV/bin/python" -c "import tess_el; print(tess_el.compile_expression('1 + 2', language='0.1').evaluate(tess_el.MapScope({})))"
 ```
 
 It prints `3`. The [examples](examples.md) go further.
@@ -106,8 +109,8 @@ overwritten, so every new dev build has a new `N` (`0.2.1.dev3`, then `0.2.1.dev
 ## Go back to PyPI
 
 ```sh
-uv pip uninstall --python ~/tesserae-venv/bin/python tesserae-el
-uv pip install --python ~/tesserae-venv/bin/python tesserae-el
+uv pip uninstall --python "$VENV/bin/python" tesserae-el
+uv pip install --python "$VENV/bin/python" tesserae-el
 ```
 
 The second command has no local index and no `--prerelease allow`, so it installs the PyPI release.
@@ -115,8 +118,8 @@ To remove the whole environment, check the path first and then use it in full, n
 path or a variable that might be empty:
 
 ```sh
-echo "$HOME/tesserae-venv"        # must print an absolute path ending in /tesserae-venv
-ls "$HOME/tesserae-venv/bin/python" && rm -r "$HOME/tesserae-venv"
+echo "$VENV"        # must print an absolute path ending in /tesserae-venv
+case "$VENV" in /*/tesserae-venv) ls "$VENV/bin/python" && rm -r "$VENV" ;; esac
 ```
 
 ## Troubleshooting
