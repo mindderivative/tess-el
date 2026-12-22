@@ -17,6 +17,8 @@ TEL needs Python 3.14 or later and has no dependencies:
 pip install tesserae-el
 ```
 
+The maintainer's own workstation installs from the local Forgejo instead: [Install from the local Forgejo](install-local.md).
+
 ## A first expression
 
 ```python

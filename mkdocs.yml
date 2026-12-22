@@ -58,6 +58,7 @@ validation:
 
 nav:
   - Overview: index.md
+  - Install from the local Forgejo: install-local.md
   - Language specification: language.md
   - Examples: examples.md
   - Editor support: editors.md
